@@ -44,13 +44,14 @@ fn run(rx: Receiver<Message>) {
 	}
 }
 
-fn handle(backend: &Backend<'_>, message: Message) {
+fn handle(backend: &Backend, message: Message) {
 	match message {
 		Message::Speak { text, interrupt } => {
-			let result = if backend.supports(Supports::OUTPUT) {
-				backend.output(&text, interrupt)
-			} else {
-				backend.speak(&text, interrupt)
+			let result = match (backend.supports(Supports::OUTPUT), interrupt) {
+				(true, true) => backend.output_interrupting(&text),
+				(true, false) => backend.output(&text),
+				(false, true) => backend.speak_interrupting(&text),
+				(false, false) => backend.speak(&text),
 			};
 			if let Err(err) = result {
 				log::warn!("prism speak failed: {err}");
@@ -74,10 +75,10 @@ fn apply(result: prismer::Result<()>) -> Outcome {
 	result.map_err(|err| err.to_string())
 }
 
-fn info(backend: &Backend<'_>) -> Info {
+fn info(backend: &Backend) -> Info {
 	Info {
 		available: true,
-		backend: Some(backend.name()),
+		backend: Some(backend.name().to_owned()),
 		features: Features {
 			voice: backend.supports(Supports::SET_VOICE),
 			rate: backend.supports(Supports::SET_RATE),
@@ -87,13 +88,13 @@ fn info(backend: &Backend<'_>) -> Info {
 	}
 }
 
-fn voices(backend: &Backend<'_>) -> Vec<Voice> {
+fn voices(backend: &Backend) -> Vec<Voice> {
 	if backend.supports(Supports::REFRESH_VOICES) {
 		let _ = backend.refresh_voices();
 	}
 	backend
 		.voices()
-		.map(|list| list.into_iter().map(|v| Voice { id: v.id, name: v.name, language: v.language }).collect())
+		.map(|list| list.into_iter().map(|v| Voice { id: v.index, name: v.name, language: v.language }).collect())
 		.unwrap_or_default()
 }
 
