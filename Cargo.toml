@@ -13,7 +13,7 @@ serde = { version = "1", features = ["derive"] }
 log = "0.4"
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
-prismer = { version = "0.1.2", default-features = false }
+prismer = { version = "0.2.0", default-features = false }
 
 [build-dependencies]
 tauri-plugin = { version = "2", features = ["build"] }

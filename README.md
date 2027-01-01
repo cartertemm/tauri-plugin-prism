@@ -22,7 +22,15 @@ The desktop requirements inherited from Prism are:
 
 * Windows 10 or newer
 * macOS 11 or newer
-* Linux with the GLib 2.68 ABI or newer. Direct Orca output generally requires GLib and glibmm 2.80 or newer and Orca 49 or newer. Speech Dispatcher output requires ABI version 2, available in Speech Dispatcher 0.11.1 and newer.
+* Linux with D-Bus (`libdbus-1`). Direct Orca output requires Orca 49 or newer. Speech Dispatcher output requires ABI version 2, available in Speech Dispatcher 0.11.1 and newer.
+
+To build on Linux, install the development packages that Prism uses. On Ubuntu:
+
+```sh
+sudo apt-get install libdbus-1-dev libspeechd-dev libxcb1-dev libwayland-dev
+```
+
+Orca output needs `libdbus-1-dev`, and Speech Dispatcher output needs `libspeechd-dev`. Prism's clipboard backend uses `libxcb1-dev` and `libwayland-dev`. If a package is missing, Prism builds without the backend that needs it.
 
 Android and iOS builds compile, but the plugin currently uses an unavailable stub on those platforms and does not produce speech.
 
