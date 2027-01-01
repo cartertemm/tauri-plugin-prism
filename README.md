@@ -32,7 +32,7 @@ sudo apt-get install libdbus-1-dev libspeechd-dev libxcb1-dev libwayland-dev
 
 Orca output needs `libdbus-1-dev`, and Speech Dispatcher output needs `libspeechd-dev`. Prism's clipboard backend uses `libxcb1-dev` and `libwayland-dev`. If a package is missing, Prism builds without the backend that needs it.
 
-Android and iOS builds compile, but the plugin currently uses an unavailable stub on those platforms and does not produce speech.
+iOS support is in progress. iOS builds use Prism's VoiceOver and AVSpeech backends and require iOS 14 or newer. Android builds compile, but the plugin currently uses an unavailable stub on Android and does not produce speech.
 
 ## Installation
 
@@ -203,12 +203,12 @@ With shared linking, the Prism library must be available to the operating system
 
 Prism selects the best available backend once when the plugin starts. The current API cannot choose another backend or refresh that selection while the application is running.
 
-Android and iOS use an unavailable stub. On those platforms, `info()` reports that no backend is available and `voices()` returns an empty array.
+Android uses an unavailable stub. On Android, `info()` reports that no backend is available and `voices()` returns an empty array.
 
 The plugin exposes stop control, but not Prism's pause and resume controls.
 
 ## TODO
 
-1. Add native Android and iOS speech support.
+1. Add native Android speech support and finish iOS support.
 2. Add runtime backend selection or refresh.
 3. Add pause and resume controls.
