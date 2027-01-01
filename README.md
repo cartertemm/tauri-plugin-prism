@@ -201,7 +201,7 @@ With shared linking, the Prism library must be available to the operating system
 
 ## Current limitations
 
-Prism selects the best available backend once when the plugin starts. The current API cannot choose another backend or refresh that selection while the application is running.
+The plugin always uses the best available backend. When a screen reader starts or stops, the plugin switches within a few seconds and keeps the rate, pitch, and volume where the new backend supports them. The voice returns to the new backend's default. The current API cannot choose a specific backend or notify the application about a switch. Call `info()` to check which backend is in use.
 
 Android uses an unavailable stub. On Android, `info()` reports that no backend is available and `voices()` returns an empty array.
 
@@ -210,5 +210,5 @@ The plugin exposes stop control, but not Prism's pause and resume controls.
 ## TODO
 
 1. Add native Android speech support and finish iOS support.
-2. Add runtime backend selection or refresh.
+2. Add a way to choose a backend, and an event for backend switches.
 3. Add pause and resume controls.
