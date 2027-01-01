@@ -92,16 +92,55 @@ fn voices(backend: &Backend) -> Vec<Voice> {
 	if backend.supports(Supports::REFRESH_VOICES) {
 		let _ = backend.refresh_voices();
 	}
-	backend
-		.voices()
-		.map(|list| list.into_iter().map(|v| Voice { id: v.index, name: v.name, language: v.language }).collect())
-		.unwrap_or_default()
+	(0..backend.voice_count().unwrap_or_default())
+		.filter_map(|id| {
+			let name = backend.voice_name(id).ok()?;
+			Some(Voice { id, name, language: backend.voice_language(id).ok() })
+		})
+		.collect()
 }
 
 #[cfg(test)]
 mod tests {
 	use super::*;
 	use crate::types::Message;
+	use prismer::{CustomBackend, Error, RegistryBuilder};
+
+	struct UnreadableLanguage;
+
+	impl CustomBackend for UnreadableLanguage {
+		const FEATURES: Supports = Supports::SPEAK
+			.union(Supports::COUNT_VOICES)
+			.union(Supports::GET_VOICE_NAME)
+			.union(Supports::GET_VOICE_LANGUAGE);
+
+		fn speak(&mut self, _text: &str, _interrupt: bool) -> prismer::Result<()> {
+			Ok(())
+		}
+
+		fn voice_count(&mut self) -> prismer::Result<usize> {
+			Ok(2)
+		}
+
+		fn voice_name(&mut self, index: usize) -> prismer::Result<String> {
+			Ok(format!("voice {index}"))
+		}
+
+		fn voice_language(&mut self, index: usize) -> prismer::Result<String> {
+			if index == 0 { Err(Error::VoiceNotFound) } else { Ok("en-US".into()) }
+		}
+	}
+
+	#[test]
+	fn a_voice_with_an_unreadable_language_is_still_listed() {
+		let mut builder = RegistryBuilder::new().unwrap();
+		let id = builder.add_backend("Unreadable language", 10, || Some(UnreadableLanguage)).unwrap();
+		let registry = builder.build().unwrap();
+		let prism = Prism::builder().registry(&registry).build().unwrap();
+		let list = voices(&prism.create(id).unwrap());
+		let found: Vec<_> = list.iter().map(|v| (v.id, v.name.as_str(), v.language.as_deref())).collect();
+		assert_eq!(found, [(0, "voice 0", None), (1, "voice 1", Some("en-US"))]);
+	}
 
 	#[test]
 	fn info_answers_and_the_thread_exits_when_the_handle_drops() {
